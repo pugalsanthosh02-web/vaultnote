@@ -1,35 +1,44 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+
+type Note = { id: number; text: string };
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [notes, setNotes] = useState<Note[]>(() =>
+    JSON.parse(localStorage.getItem("notes") || "[]")
+  );
+  const [text, setText] = useState("");
+
+  const save = (list: Note[]) => {
+    setNotes(list);
+    localStorage.setItem("notes", JSON.stringify(list));
+  };
+
+  const add = () => {
+    if (!text.trim()) return;
+    save([{ id: Date.now(), text }, ...notes]);
+    setText("");
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vitejs.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
+    <div style={{ padding: 20 }}>
+      <h1>VaultNote</h1>
+      <textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Note எழுதுங்க..."
+      />
+      <br />
+      <button onClick={add}>Add</button>
+      {notes.map((n) => (
+        <p key={n.id}>
+          {n.text}{" "}
+          <button onClick={() => save(notes.filter((x) => x.id !== n.id))}>
+            ✕
+          </button>
         </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+      ))}
+    </div>
+  );
 }
 
-export default App
+export default App;
