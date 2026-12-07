@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 
 type Note = { id: number; text: string };
